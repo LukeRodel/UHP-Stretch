@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>UHP ROM24 Timer</title>
+  <style>
+    :root {
+      --bg-color: #121212;
+      --card-bg: #1e1e1e;
+      --accent-work: #ff5252;
+      --accent-rest: #4caf50;
+      --text-color: #ffffff;
+      --subtext: #a0a0a0;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .sub-title {
+      font-size: 0.85rem;
+      color: var(--subtext);
+      margin-bottom: 16px;
+    }
+
+    .timer-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 24px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      box-sizing: border-box;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .status-work { background: rgba(255, 82, 82, 0.2); color: var(--accent-work); border: 1px solid var(--accent-work); }
+    .status-rest { background: rgba(76, 175, 80, 0.2); color: var(--accent-rest); border: 1px solid var(--accent-rest); }
+
+    .exercise-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      min-height: 2.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .exercise-target {
+      font-size: 0.85rem;
+      color: var(--subtext);
+      margin-bottom: 16px;
+      min-height: 2rem;
+    }
+
+    .time-display {
+      font-size: 4.5rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 12px;
+      line-height: 1;
+    }
+
+    .set-tracker {
+      font-size: 1rem;
+      color: var(--subtext);
+      margin-bottom: 24px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:active { opacity: 0.7; }
+    .btn-start { background: var(--accent-rest); color: #000; }
+    .btn-pause { background: #ffb300; color: #000; }
+    .btn-skip { background: #333; color: #fff; }
+
+    .settings {
+      display: flex;
+      justify-content: space-between;
+      background: #2a2a2a;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    select, input {
+      background: #333;
+      color: #fff;
+      border: 1px solid #444;
+      padding: 6px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>UHP ROM24 Timer</h1>
+  <div class="sub-title">Ultimate Human Performance Protocol</div>
+
+  <div class="timer-card">
+    <div id="statusBadge" class="status-badge status-work">Ready</div>
+    <div id="exTitle" class="exercise-title">Tap Start to Begin</div>
+    <div id="exTarget" class="exercise-target">Lower Body, Upper Body & Neck</div>
+    
+    <div id="timeDisplay" class="time-display">02:00</div>
+    <div id="setTracker" class="set-tracker">Set 1 of 3 | Ex 1 of 24</div>
+
+    <div class="controls">
+      <button id="startBtn" class="btn-start" onclick="toggleTimer()">Start</button>
+      <button class="btn-skip" onclick="nextPhase()">Skip</button>
+    </div>
+
+    <div class="settings">
+      <div class="setting-group">
+        <label for="holdTime">Hold Duration:</label>
+        <select id="holdTime" onchange="resetTimer()">
+          <option value="120" selected>2 Minutes (Building)</option>
+          <option value="60">1 Minute</option>
+          <option value="30">30 Seconds (Prep)</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label for="restTime">Dead Zone Rest:</label>
+        <select id="restTime" onchange="resetTimer()">
+          <option value="60" selected>1 Minute</option>
+          <option value="30">30 Seconds</option>
+          <option value="15">15 Seconds</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label for="totalSets">Reps/Sets:</label>
+        <input type="number" id="totalSets" value="3" min="1" max="5" style="width: 45px;" onchange="resetTimer()">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const exercises = [
+      { name: "1. Stand Calves Lean", target: "Calves, Soleus, Achilles, Arches" },
+      { name: "2. Sit Cross Lean (SXL)", target: "Low Back, Hips, LCL, Lateral Ankles" },
+      { name: "3. Sit Cross Lean Side (SXLS)", target: "Low Back, Obliques, Lateral Neck" },
+      { name: "4. Sit Groin Lean (SGL)", target: "Adductors, Inner Groin, Low Back" },
+      { name: "5. Windshield Wiper", target: "IT Band, TFL, MCL, Hip Flexors" },
+      { name: "6. Lie Leg Over", target: "Glute Med/Min, QL, Outer Hips" },
+      { name: "7. Lie Arch Up", target: "Abs, Hip Flexors, Anterior Chain" },
+      { name: "8. Lie Back Quad Stretch", target: "Quads, Iliopsoas, Tibialis Anterior" },
+      { name: "9. Lunge Front", target: "Hip Flexors, Iliopsoas, Soleus" },
+      { name: "10. Lunge Side", target: "Glute Med/Min, Obliques, Abductors" },
+      { name: "11. Lunge Groin", target: "Deep Adductors, QL, Hamstrings" },
+      { name: "12. Frog Squat Lean", target: "Low Back, Glutes, QL, Soleus" },
+      { name: "13. Stand Hams Front", target: "Hamstrings, Glutes, Low Back" },
+      { name: "14. Stand Hams Spread", target: "Wide Hamstrings, Groin" },
+      { name: "15. Stand Side Bends", target: "Obliques, Lats, IT Band, QL" },
+      { name: "16. Hands Behind Up", target: "Biceps, Anterior Delts, Brachialis" },
+      { name: "17. Hands Out Back", target: "Pecs, Front Delts, Chest" },
+      { name: "18. Arm Across", target: "Posterior Delt, Rhomboids, Levator Scapulae" },
+      { name: "19. Arm Up and Back", target: "Lats, Triceps, Subscapularis" },
+      { name: "20. Fingers Forearms", target: "Forearm Flexors, Wrist Flexors" },
+      { name: "21. Forearms Down Fist", target: "Forearm Extensors, Brachioradialis" },
+      { name: "22. Neck Hang Back", target: "Anterior Neck, Throat, SCM" },
+      { name: "23. Neck Hang Side", target: "Lateral Neck, Upper Traps" },
+      { name: "24. Neck Rotate Side", target: "Neck Rotators" }
+    ];
+
+    let currentExIdx = 0;
+    let currentSet = 1;
+    let isWorkPhase = true;
+    let timeLeft = 120;
+    let timerInterval = null;
+    let isRunning = false;
+
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.rate = 0.9;
+        window.speechSynthesis.speak(msg);
+      }
+    }
+
+    function updateDisplay() {
+      const ex = exercises[currentExIdx];
+      document.getElementById('exTitle').innerText = ex.name;
+      document.getElementById('exTarget').innerText = "Target: " + ex.target;
+      
+      const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+      const secs = (timeLeft % 60).toString().padStart(2, '0');
+      document.getElementById('timeDisplay').innerText = `${mins}:${secs}`;
+
+      const totalSets = document.getElementById('totalSets').value;
+      document.getElementById('setTracker').innerText = `Set ${currentSet} of ${totalSets} | Ex ${currentExIdx + 1} of 24`;
+
+      const badge = document.getElementById('statusBadge');
+      if (isWorkPhase) {
+        badge.innerText = "HOLD (WORK)";
+        badge.className = "status-badge status-work";
+      } else {
+        badge.innerText = "REST (DEAD ZONE)";
+        badge.className = "status-badge status-rest";
+      }
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('startBtn');
+      if (isRunning) {
+        clearInterval(timerInterval);
+        isRunning = false;
+        btn.innerText = "Resume";
+        btn.className = "btn-start";
+      } else {
+        isRunning = true;
+        btn.innerText = "Pause";
+        btn.className = "btn-pause";
+        
+        // Voice unlock trigger for iOS Safari
+        if (timeLeft === parseInt(document.getElementById('holdTime').value) && isWorkPhase && currentSet === 1) {
+          speak(`Starting ${exercises[currentExIdx].name}. Hold for two minutes at 7 out of 10 intensity.`);
+        }
+
+        timerInterval = setInterval(() => {
+          timeLeft--;
+          
+          if (timeLeft === 10 && isWorkPhase) {
+            speak("10 seconds left");
+          }
+
+          if (timeLeft <= 0) {
+            nextPhase();
+          } else {
+            updateDisplay();
+          }
+        }, 1000);
+      }
+    }
+
+    function nextPhase() {
+      clearInterval(timerInterval);
+      const totalSets = parseInt(document.getElementById('totalSets').value);
+
+      if (isWorkPhase) {
+        // Switch to Rest Phase
+        isWorkPhase = false;
+        timeLeft = parseInt(document.getElementById('restTime').value);
+        speak("Rest. Relax in the dead zone.");
+      } else {
+        // Switch to Work Phase
+        isWorkPhase = true;
+        if (currentSet < totalSets) {
+          currentSet++;
+          timeLeft = parseInt(document.getElementById('holdTime').value);
+          speak(`Set ${currentSet}. Begin hold.`);
+        } else {
+          // Move to next Exercise
+          currentSet = 1;
+          if (currentExIdx < exercises.length - 1) {
+            currentExIdx++;
+            timeLeft = parseInt(document.getElementById('holdTime').value);
+            speak(`Next exercise. ${exercises[currentExIdx].name}. Begin hold.`);
+          } else {
+            alert("Routine Complete!");
+            resetTimer();
+            return;
+          }
+        }
+      }
+
+      updateDisplay();
+      if (isRunning) {
+        isRunning = false;
+        toggleTimer();
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      isWorkPhase = true;
+      currentExIdx = 0;
+      currentSet = 1;
+      timeLeft = parseInt(document.getElementById('holdTime').value);
+      document.getElementById('startBtn').innerText = "Start";
+      document.getElementById('startBtn').className = "btn-start";
+      updateDisplay();
+    }
+
+    // Initialize
+    updateDisplay();
+  </script>
+</body>
+</html>
