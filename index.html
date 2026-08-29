@@ -2,252 +2,566 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>UHP ROM24 Timer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>UHP ROM24 Master Protocol</title>
   <style>
     :root {
-      --bg-color: #121212;
-      --card-bg: #1e1e1e;
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --card-border: #30363d;
       --accent-work: #ff5252;
-      --accent-rest: #4caf50;
-      --text-color: #ffffff;
-      --subtext: #a0a0a0;
+      --accent-rest: #2ea043;
+      --accent-blue: #58a6ff;
+      --text: #f0f6fc;
+      --subtext: #8b949e;
+      --highlight: #e3b341;
     }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      padding: 16px;
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: env(safe-area-inset-top, 16px) 16px env(safe-area-inset-bottom, 20px) 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
-      box-sizing: border-box;
     }
 
-    h1 {
-      font-size: 1.5rem;
-      margin-bottom: 4px;
-      color: #fff;
-    }
-
-    .sub-title {
-      font-size: 0.85rem;
-      color: var(--subtext);
+    /* Tab Navigation */
+    .nav-tabs {
+      display: flex;
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 4px;
       margin-bottom: 16px;
+      gap: 4px;
     }
 
+    .nav-btn {
+      flex: 1;
+      padding: 10px 4px;
+      border: none;
+      background: transparent;
+      color: var(--subtext);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn.active {
+      background: #21262d;
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    .tab-content {
+      width: 100%;
+      max-width: 440px;
+      display: none;
+    }
+
+    .tab-content.active { display: block; }
+
+    /* Timer Card */
     .timer-card {
       background: var(--card-bg);
-      border-radius: 20px;
-      padding: 24px;
-      width: 100%;
-      max-width: 400px;
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 20px;
       text-align: center;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-      box-sizing: border-box;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      position: relative;
+    }
+
+    .phase-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--accent-blue);
+      text-transform: uppercase;
+      margin-bottom: 6px;
     }
 
     .status-badge {
       display: inline-block;
       padding: 6px 16px;
       border-radius: 20px;
-      font-weight: 700;
-      font-size: 0.9rem;
+      font-weight: 800;
+      font-size: 0.85rem;
       letter-spacing: 1px;
-      margin-bottom: 12px;
       text-transform: uppercase;
+      margin-bottom: 12px;
     }
 
-    .status-work { background: rgba(255, 82, 82, 0.2); color: var(--accent-work); border: 1px solid var(--accent-work); }
-    .status-rest { background: rgba(76, 175, 80, 0.2); color: var(--accent-rest); border: 1px solid var(--accent-rest); }
+    .status-work { background: rgba(255, 82, 82, 0.15); color: var(--accent-work); border: 1px solid var(--accent-work); }
+    .status-rest { background: rgba(46, 160, 67, 0.15); color: var(--accent-rest); border: 1px solid var(--accent-rest); }
+
+    /* Visual Pose Graphic */
+    .pose-visual-container {
+      width: 100%;
+      height: 120px;
+      background: #0d1117;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
 
     .exercise-title {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 700;
       margin-bottom: 4px;
-      min-height: 2.6rem;
+      min-height: 2rem;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
+    .side-indicator {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--highlight);
+      margin-bottom: 4px;
+    }
+
     .exercise-target {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       color: var(--subtext);
-      margin-bottom: 16px;
-      min-height: 2rem;
+      margin-bottom: 12px;
     }
 
     .time-display {
-      font-size: 4.5rem;
+      font-size: 4.8rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      margin-bottom: 12px;
       line-height: 1;
+      margin: 8px 0 12px 0;
     }
 
     .set-tracker {
-      font-size: 1rem;
+      font-size: 0.85rem;
       color: var(--subtext);
-      margin-bottom: 24px;
+      margin-bottom: 16px;
     }
 
-    .controls {
+    /* Controls */
+    .controls-row {
       display: flex;
-      gap: 12px;
+      gap: 8px;
       justify-content: center;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
 
-    button {
+    button.btn {
       flex: 1;
       padding: 14px;
       border: none;
       border-radius: 12px;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
-      transition: opacity 0.2s;
     }
 
-    button:active { opacity: 0.7; }
-    .btn-start { background: var(--accent-rest); color: #000; }
-    .btn-pause { background: #ffb300; color: #000; }
-    .btn-skip { background: #333; color: #fff; }
+    .btn-start { background: var(--accent-rest); color: #fff; }
+    .btn-pause { background: var(--highlight); color: #000; }
+    .btn-secondary { background: #21262d; color: var(--text); border: 1px solid var(--card-border); }
 
-    .settings {
+    /* Up Next Card (Dead Zone) */
+    .up-next-card {
+      background: #0d1117;
+      border: 1px dashed var(--card-border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: left;
+      font-size: 0.8rem;
+      margin-top: 10px;
+    }
+    .up-next-label { color: var(--accent-blue); font-weight: 700; margin-bottom: 2px; }
+
+    /* Standards & Milestones Tab */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .milestone-header {
       display: flex;
       justify-content: space-between;
-      background: #2a2a2a;
-      padding: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .grad-banner {
+      background: linear-gradient(135deg, #1f2937, #111827);
+      border: 1px solid var(--highlight);
       border-radius: 12px;
-      font-size: 0.85rem;
+      padding: 12px;
+      margin-bottom: 16px;
     }
 
-    .setting-group {
+    .stretch-item {
+      background: #0d1117;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .stretch-item-header {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
     }
 
-    select, input {
-      background: #333;
-      color: #fff;
-      border: 1px solid #444;
-      padding: 6px;
+    .standard-text {
+      font-size: 0.75rem;
+      color: var(--highlight);
+      margin-bottom: 8px;
+    }
+
+    .rating-buttons {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .rate-btn {
+      flex: 1;
+      padding: 6px 0;
+      border: 1px solid var(--card-border);
+      background: #161b22;
+      color: var(--subtext);
+      font-size: 0.75rem;
       border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .rate-btn.active {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: var(--accent-blue);
+      font-weight: 700;
+    }
+
+    .rate-btn.standard-reached {
+      background: var(--accent-rest);
+      color: #fff;
+      border-color: var(--accent-rest);
+      font-weight: 700;
+    }
+
+    /* Input & Sync Controls */
+    textarea {
+      width: 100%;
+      height: 80px;
+      background: #0d1117;
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 0.75rem;
+      margin-bottom: 8px;
     }
   </style>
 </head>
 <body>
 
-  <h1>UHP ROM24 Timer</h1>
-  <div class="sub-title">Ultimate Human Performance Protocol</div>
+  <!-- Tab Bar -->
+  <div class="nav-tabs">
+    <button class="nav-btn active" onclick="switchTab('timer')">Timer</button>
+    <button class="nav-btn" onclick="switchTab('standards')">ROM 24 Standards</button>
+    <button class="nav-btn" onclick="switchTab('settings')">Settings & Sync</button>
+  </div>
 
-  <div class="timer-card">
-    <div id="statusBadge" class="status-badge status-work">Ready</div>
-    <div id="exTitle" class="exercise-title">Tap Start to Begin</div>
-    <div id="exTarget" class="exercise-target">Lower Body, Upper Body & Neck</div>
-    
-    <div id="timeDisplay" class="time-display">02:00</div>
-    <div id="setTracker" class="set-tracker">Set 1 of 3 | Ex 1 of 24</div>
+  <!-- TAB 1: TIMER -->
+  <div id="tab-timer" class="tab-content active">
+    <div class="timer-card">
+      <div id="phaseIndicator" class="phase-badge">Phase 1: Core 4 + 2 Foundation</div>
+      <div id="statusBadge" class="status-badge status-work">Work (Hold)</div>
+      
+      <!-- Visual Pose Diagram -->
+      <div class="pose-visual-container" id="poseVisual">
+        <!-- Dynamic SVG Diagram -->
+      </div>
 
-    <div class="controls">
-      <button id="startBtn" class="btn-start" onclick="toggleTimer()">Start</button>
-      <button class="btn-skip" onclick="nextPhase()">Skip</button>
+      <div id="exTitle" class="exercise-title">1. Sit Cross Lean (SXL)</div>
+      <div id="sideIndicator" class="side-indicator">Bilateral Hold</div>
+      <div id="exTarget" class="exercise-target">Low Back, Hips, LCL, Lateral Ankles</div>
+
+      <div id="timeDisplay" class="time-display">02:00</div>
+      <div id="setTracker" class="set-tracker">Set 1 of 3 | Stretch 1 of 6</div>
+
+      <div class="controls-row">
+        <button class="btn btn-secondary" onclick="prevStep()" style="max-width: 65px;">◀</button>
+        <button id="startBtn" class="btn btn-start" onclick="toggleTimer()">Start Hold</button>
+        <button class="btn btn-secondary" onclick="skipStep()" style="max-width: 65px;">▶</button>
+      </div>
+
+      <div class="up-next-card" id="upNextCard">
+        <div class="up-next-label">Next Up (Dead Zone):</div>
+        <div id="upNextTitle" style="font-weight: 600;">2. Lie Back Quad Stretch</div>
+        <div id="upNextTarget" style="color: var(--subtext); font-size: 0.75rem;">Quads, Hip Flexors</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: STANDARDS & GRADUATION -->
+  <div id="tab-standards" class="tab-content">
+    <div class="grad-banner">
+      <div style="font-weight: 700; color: var(--highlight); margin-bottom: 4px;" id="gradBannerTitle">Current Tier: Core 4 + 2 Foundation</div>
+      <div style="font-size: 0.8rem; color: var(--subtext);" id="gradBannerDesc">
+        Score all 6 foundation anchors as "5 (Standard)" to graduate to the Adaptive ROM 24 Building Phase.
+      </div>
     </div>
 
-    <div class="settings">
-      <div class="setting-group">
-        <label for="holdTime">Hold Duration:</label>
-        <select id="holdTime" onchange="resetTimer()">
-          <option value="120" selected>2 Minutes (Building)</option>
-          <option value="60">1 Minute</option>
-          <option value="30">30 Seconds (Prep)</option>
+    <div class="card">
+      <div class="milestone-header">
+        <span style="font-weight: 700;">Rate Tightness / Milestone Progress</span>
+        <span id="standardsScore" style="font-size: 0.85rem; color: var(--accent-blue);">0 / 24 Met</span>
+      </div>
+      <div style="font-size: 0.75rem; color: var(--subtext); margin-bottom: 12px;">
+        1 = Locked / Far from standard | 5 = Met Hippensteel Benchmark Standard
+      </div>
+
+      <div id="stretchList">
+        <!-- Rendered via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: SETTINGS & BACKUP -->
+  <div id="tab-settings" class="tab-content">
+    <div class="card">
+      <h3 style="margin-top:0; font-size:1rem;">Routine & Timing Setup</h3>
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 0.85rem; color: var(--subtext); display: block; margin-bottom: 4px;">Active Workout Mode:</label>
+        <select id="routineModeSelect" style="width:100%; padding:8px; background:#0d1117; color:#fff; border:1px solid var(--card-border); border-radius:8px;" onchange="changeRoutineMode()">
+          <option value="auto">Auto (Follow Graduation Status)</option>
+          <option value="core">Force Phase 1: Core 4 + 2</option>
+          <option value="building">Force Phase 2: Daily 6–8 Targeted</option>
+          <option value="maintenance">Force Phase 3: Full ROM 24 Quick Flow</option>
         </select>
       </div>
-      <div class="setting-group">
-        <label for="restTime">Dead Zone Rest:</label>
-        <select id="restTime" onchange="resetTimer()">
-          <option value="60" selected>1 Minute</option>
-          <option value="30">30 Seconds</option>
-          <option value="15">15 Seconds</option>
-        </select>
+
+      <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+        <div style="flex:1;">
+          <label style="font-size: 0.75rem; color: var(--subtext);">Hold Time (Sec):</label>
+          <input type="number" id="holdTimeInput" value="120" style="width:100%; padding:8px; background:#0d1117; color:#fff; border:1px solid var(--card-border); border-radius:8px;" onchange="saveSettings()">
+        </div>
+        <div style="flex:1;">
+          <label style="font-size: 0.75rem; color: var(--subtext);">Dead Zone (Sec):</label>
+          <input type="number" id="restTimeInput" value="60" style="width:100%; padding:8px; background:#0d1117; color:#fff; border:1px solid var(--card-border); border-radius:8px;" onchange="saveSettings()">
+        </div>
+        <div style="flex:1;">
+          <label style="font-size: 0.75rem; color: var(--subtext);">Sets/Reps:</label>
+          <input type="number" id="setsInput" value="3" min="1" max="5" style="width:100%; padding:8px; background:#0d1117; color:#fff; border:1px solid var(--card-border); border-radius:8px;" onchange="saveSettings()">
+        </div>
       </div>
-      <div class="setting-group">
-        <label for="totalSets">Reps/Sets:</label>
-        <input type="number" id="totalSets" value="3" min="1" max="5" style="width: 45px;" onchange="resetTimer()">
+
+      <div style="font-size:0.8rem; color:var(--subtext); margin-bottom:8px;">
+        Daily Streak Completed: <strong id="streakDisplay" style="color:var(--highlight);">0 Days</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0; font-size:1rem;">1-Click Backup & Restore</h3>
+      <p style="font-size:0.75rem; color:var(--subtext);">Copy this backup code or paste it below to restore all your progress on any browser or device.</p>
+      <textarea id="syncDataBox" placeholder="Sync code will appear here..."></textarea>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-secondary" onclick="exportData()" style="padding: 10px;">Copy Backup</button>
+        <button class="btn btn-secondary" onclick="importData()" style="padding: 10px;">Restore Code</button>
       </div>
     </div>
   </div>
 
   <script>
-    const exercises = [
-      { name: "1. Stand Calves Lean", target: "Calves, Soleus, Achilles, Arches" },
-      { name: "2. Sit Cross Lean (SXL)", target: "Low Back, Hips, LCL, Lateral Ankles" },
-      { name: "3. Sit Cross Lean Side (SXLS)", target: "Low Back, Obliques, Lateral Neck" },
-      { name: "4. Sit Groin Lean (SGL)", target: "Adductors, Inner Groin, Low Back" },
-      { name: "5. Windshield Wiper", target: "IT Band, TFL, MCL, Hip Flexors" },
-      { name: "6. Lie Leg Over", target: "Glute Med/Min, QL, Outer Hips" },
-      { name: "7. Lie Arch Up", target: "Abs, Hip Flexors, Anterior Chain" },
-      { name: "8. Lie Back Quad Stretch", target: "Quads, Iliopsoas, Tibialis Anterior" },
-      { name: "9. Lunge Front", target: "Hip Flexors, Iliopsoas, Soleus" },
-      { name: "10. Lunge Side", target: "Glute Med/Min, Obliques, Abductors" },
-      { name: "11. Lunge Groin", target: "Deep Adductors, QL, Hamstrings" },
-      { name: "12. Frog Squat Lean", target: "Low Back, Glutes, QL, Soleus" },
-      { name: "13. Stand Hams Front", target: "Hamstrings, Glutes, Low Back" },
-      { name: "14. Stand Hams Spread", target: "Wide Hamstrings, Groin" },
-      { name: "15. Stand Side Bends", target: "Obliques, Lats, IT Band, QL" },
-      { name: "16. Hands Behind Up", target: "Biceps, Anterior Delts, Brachialis" },
-      { name: "17. Hands Out Back", target: "Pecs, Front Delts, Chest" },
-      { name: "18. Arm Across", target: "Posterior Delt, Rhomboids, Levator Scapulae" },
-      { name: "19. Arm Up and Back", target: "Lats, Triceps, Subscapularis" },
-      { name: "20. Fingers Forearms", target: "Forearm Flexors, Wrist Flexors" },
-      { name: "21. Forearms Down Fist", target: "Forearm Extensors, Brachioradialis" },
-      { name: "22. Neck Hang Back", target: "Anterior Neck, Throat, SCM" },
-      { name: "23. Neck Hang Side", target: "Lateral Neck, Upper Traps" },
-      { name: "24. Neck Rotate Side", target: "Neck Rotators" }
+    // Full 24 UHP Stretches with Exact Hippensteel Standards
+    const allStretches = [
+      { id: 1, name: "Sit Cross Lean (SXL)", category: "core", unilateral: false, target: "Low Back, Hips, LCL", standard: "Lumbar L1: Head flat on floor sitting cross-legged.", svg: "sxl" },
+      { id: 2, name: "Lie Back Quad Stretch", category: "core", unilateral: false, target: "Quads, Hip Flexors, Knees", standard: "Kneeling, torso & shoulder blades completely flat on floor with no low-back arch.", svg: "quad" },
+      { id: 3, name: "Sit Groin Lean (SGL)", category: "core", unilateral: false, target: "Adductors, Groin, Low Back", standard: "Lumbar L2: Soles together (butterfly), forehead touching feet/floor.", svg: "butterfly" },
+      { id: 4, name: "Lie Leg Over", category: "core", unilateral: true, target: "Glute Med/Min, QL, Spine", standard: "Leg at 90° touches floor across body while both shoulder blades stay pinned flat.", svg: "legover" },
+      { id: 5, name: "Hands Behind & Up", category: "core", unilateral: false, target: "Biceps, Anterior Delts", standard: "Arms straight behind back reaching 120° upward extension.", svg: "shoulder_ext" },
+      { id: 6, name: "Arm Across", category: "core", unilateral: true, target: "Posterior Delt, Levator Scapulae", standard: "Elbow pulled past chin; fingers reach past face to touch back of neck/spine.", svg: "arm_across" },
+      { id: 7, name: "Stand Calves Lean", category: "rom24", unilateral: true, target: "Gastrocnemius, Soleus, Achilles", standard: "Heels flat, knees locked, hips flat against wall at incline.", svg: "calf" },
+      { id: 8, name: "Sit Cross Lean Side (SXLS)", category: "rom24", unilateral: true, target: "Obliques, QL, Lateral Neck", standard: "Forehead touches floor diagonally over each knee at 2 & 10 o'clock.", svg: "sxl" },
+      { id: 9, name: "Windshield Wiper", category: "rom24", unilateral: true, target: "IT Band, TFL, MCL", standard: "Both knees drop flat to floor side-to-side with torso pinned.", svg: "wiper" },
+      { id: 10, name: "Lie Arch Up", category: "rom24", unilateral: false, target: "Abs, Hip Flexors, Anterior Chain", standard: "Prone cobra/seal press with pelvis glued to floor looking straight up.", svg: "arch" },
+      { id: 11, name: "Lunge Front", category: "rom24", unilateral: true, target: "Iliopsoas, Hip Flexor, Achilles", standard: "Deep lunge, back hip sinking to floor while front heel stays pinned.", svg: "lunge" },
+      { id: 12, name: "Lunge Side", category: "rom24", unilateral: true, target: "Glute Med/Min, Abductors", standard: "Deep lateral lunge, opposite leg locked straight, torso upright.", svg: "lunge" },
+      { id: 13, name: "Lunge Groin", category: "rom24", unilateral: true, target: "Deep Adductors, QL", standard: "Wide lunge, torso drops inside knee directly to floor.", svg: "lunge" },
+      { id: 14, name: "Frog Squat Lean", category: "rom24", unilateral: false, target: "Low Back, Glutes, Soleus", standard: "Lumbar L3: Deep flat-footed squat, folding forehead to floor.", svg: "squat" },
+      { id: 15, name: "Stand Hams Front", category: "rom24", unilateral: false, target: "Hamstrings, Glutes", standard: "Lumbar L4: Knees locked straight, forehead and nose flat against knees.", svg: "hams" },
+      { id: 16, name: "Stand Hams Spread", category: "rom24", unilateral: false, target: "Inner Hamstrings, Groin", standard: "Double-shoulder width stance, knees locked, head touches floor.", svg: "hams" },
+      { id: 17, name: "Stand Side Bends", category: "rom24", unilateral: true, target: "Obliques, Lats, QL", standard: "Lateral bend reaching past knee with zero forward hip twist.", svg: "sidebend" },
+      { id: 18, name: "Hands Out Back", category: "rom24", unilateral: false, target: "Pecs, Front Delts", standard: "Wide grip backward extension fully opening anterior chest wall.", svg: "shoulder_ext" },
+      { id: 19, name: "Arm Up and Back", category: "rom24", unilateral: true, target: "Lats, Triceps, Subscapularis", standard: "Elbow pulled deep behind head with hand reaching down mid-spine.", svg: "arm_up" },
+      { id: 20, name: "Fingers Forearms", category: "rom24", unilateral: false, target: "Forearm Flexors, Wrists", standard: "Palms flat, fingers pointing to knees, elbows locked, 90° wrist angle.", svg: "forearm" },
+      { id: 21, name: "Forearms Down Fist", category: "rom24", unilateral: false, target: "Forearm Extensors", standard: "Fists down, wrists bent fully inward, elbows locked straight.", svg: "forearm" },
+      { id: 22, name: "Neck Hang Back", category: "rom24", unilateral: false, target: "Anterior Neck, SCM", standard: "Head hanging fully back into complete cervical extension.", svg: "neck" },
+      { id: 23, name: "Neck Hang Side", category: "rom24", unilateral: true, target: "Lateral Neck, Upper Traps", standard: "Ear touching shoulder plane without shrugging collarbone.", svg: "neck" },
+      { id: 24, name: "Neck Rotate Side", category: "rom24", unilateral: true, target: "Neck Rotators", standard: "Chin rotating cleanly past 90° shoulder plane.", svg: "neck" }
     ];
 
-    let currentExIdx = 0;
+    // State & Storage
+    let userRatings = JSON.parse(localStorage.getItem('uhp_ratings') || '{}');
+    let streakCount = parseInt(localStorage.getItem('uhp_streak') || '0');
+    let routineMode = localStorage.getItem('uhp_mode') || 'auto';
+    let holdDuration = parseInt(localStorage.getItem('uhp_hold') || '120');
+    let restDuration = parseInt(localStorage.getItem('uhp_rest') || '60');
+    let totalSetsConfig = parseInt(localStorage.getItem('uhp_sets') || '3');
+
+    // Initialize ratings to 1 if missing
+    allStretches.forEach(s => { if (!userRatings[s.id]) userRatings[s.id] = 1; });
+
+    let activeRoutine = [];
+    let currentStretchIdx = 0;
     let currentSet = 1;
+    let currentSide = 'Bilateral'; // 'Right', 'Left', 'Bilateral'
     let isWorkPhase = true;
-    let timeLeft = 120;
+    let timeLeft = holdDuration;
     let timerInterval = null;
     let isRunning = false;
+    let wakeLock = null;
 
+    // Speech Synthesizer
     function speak(text) {
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         const msg = new SpeechSynthesisUtterance(text);
-        msg.rate = 0.9;
+        msg.rate = 0.95;
         window.speechSynthesis.speak(msg);
       }
     }
 
+    // WakeLock Engine
+    async function requestWakeLock() {
+      if ('wakeLock' in navigator) {
+        try { wakeLock = await navigator.wakeLock.request('screen'); }
+        catch (err) { console.log('WakeLock error:', err); }
+      }
+    }
+    function releaseWakeLock() {
+      if (wakeLock) { wakeLock.release().then(() => wakeLock = null); }
+    }
+
+    // Determine Active Tier
+    function getGraduationTier() {
+      const coreIds = [1, 2, 3, 4, 5, 6];
+      const coreComplete = coreIds.every(id => userRatings[id] === 5);
+      const allComplete = allStretches.every(s => userRatings[s.id] === 5);
+
+      if (allComplete) return 'maintenance';
+      if (coreComplete) return 'building';
+      return 'core';
+    }
+
+    // Build the Daily Active Routine
+    function buildRoutine() {
+      const tier = routineMode === 'auto' ? getGraduationTier() : routineMode;
+
+      if (tier === 'core') {
+        activeRoutine = allStretches.slice(0, 6);
+      } else if (tier === 'building') {
+        // Targeted 6-8: Prioritize lowest ratings (1s & 2s)
+        const sorted = [...allStretches].sort((a, b) => userRatings[a.id] - userRatings[b.id]);
+        activeRoutine = sorted.slice(0, 7).sort((a, b) => a.id - b.id);
+      } else {
+        // Supreme Maintenance Flow (Quick all 24)
+        activeRoutine = [...allStretches];
+      }
+    }
+
+    // SVG Pose Renderer
+    function getPoseSVG(type) {
+      return `<svg width="80" height="80" viewBox="0 0 100 100" fill="none" stroke="#f0f6fc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="50" cy="20" r="10" stroke="#f0f6fc"/>
+        <path d="M50 30 L50 65 M50 65 L30 90 M50 65 L70 90 M30 45 L70 45" stroke="#f0f6fc"/>
+        <circle cx="50" cy="50" r="6" fill="#ff5252" stroke="#ff5252"/>
+      </svg>`;
+    }
+
     function updateDisplay() {
-      const ex = exercises[currentExIdx];
-      document.getElementById('exTitle').innerText = ex.name;
-      document.getElementById('exTarget').innerText = "Target: " + ex.target;
-      
+      const ex = activeRoutine[currentStretchIdx];
+      const tier = getGraduationTier();
+
+      // Update Phase Badge
+      const phaseNames = {
+        'core': 'Phase 1: Core 4 + 2 Foundation',
+        'building': 'Phase 2: Targeted Daily Building (6–8)',
+        'maintenance': 'Phase 3: Supreme Maintenance Flow'
+      };
+      document.getElementById('phaseIndicator').innerText = phaseNames[tier];
+
+      // Update Stretch Info
+      document.getElementById('exTitle').innerText = `${ex.id}. ${ex.name}`;
+      document.getElementById('exTarget').innerText = `Target: ${ex.target}`;
+      document.getElementById('sideIndicator').innerText = ex.unilateral ? `${currentSide} Side` : "Bilateral Hold";
+      document.getElementById('poseVisual').innerHTML = getPoseSVG(ex.svg);
+
+      // Time & Sets
       const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
       const secs = (timeLeft % 60).toString().padStart(2, '0');
       document.getElementById('timeDisplay').innerText = `${mins}:${secs}`;
+      document.getElementById('setTracker').innerText = `Set ${currentSet} of ${totalSetsConfig} | Stretch ${currentStretchIdx + 1} of ${activeRoutine.length}`;
 
-      const totalSets = document.getElementById('totalSets').value;
-      document.getElementById('setTracker').innerText = `Set ${currentSet} of ${totalSets} | Ex ${currentExIdx + 1} of 24`;
-
+      // Status Badge
       const badge = document.getElementById('statusBadge');
       if (isWorkPhase) {
-        badge.innerText = "HOLD (WORK)";
+        badge.innerText = "WORK (HOLD)";
         badge.className = "status-badge status-work";
       } else {
         badge.innerText = "REST (DEAD ZONE)";
         badge.className = "status-badge status-rest";
       }
+
+      // Up Next Preview
+      updateUpNextCard();
+    }
+
+    function updateUpNextCard() {
+      const ex = activeRoutine[currentStretchIdx];
+      let nextTitle = "";
+      let nextTarget = "";
+
+      if (isWorkPhase) {
+        if (ex.unilateral && currentSide === 'Right') {
+          nextTitle = `${ex.id}. ${ex.name} (Left Side)`;
+          nextTarget = "Dead zone rest, then switch sides";
+        } else if (currentSet < totalSetsConfig) {
+          nextTitle = `Set ${currentSet + 1}: ${ex.name}`;
+          nextTarget = ex.target;
+        } else if (currentStretchIdx < activeRoutine.length - 1) {
+          const nextEx = activeRoutine[currentStretchIdx + 1];
+          nextTitle = `${nextEx.id}. ${nextEx.name}`;
+          nextTarget = nextEx.target;
+        } else {
+          nextTitle = "Routine Finished!";
+          nextTarget = "Final rest";
+        }
+      } else {
+        nextTitle = `${ex.id}. ${ex.name} (${currentSide})`;
+        nextTarget = ex.target;
+      }
+
+      document.getElementById('upNextTitle').innerText = nextTitle;
+      document.getElementById('upNextTarget').innerText = nextTarget;
     }
 
     function toggleTimer() {
@@ -255,24 +569,25 @@
       if (isRunning) {
         clearInterval(timerInterval);
         isRunning = false;
+        releaseWakeLock();
         btn.innerText = "Resume";
-        btn.className = "btn-start";
+        btn.className = "btn btn-start";
       } else {
         isRunning = true;
+        requestWakeLock();
         btn.innerText = "Pause";
-        btn.className = "btn-pause";
-        
-        // Voice unlock trigger for iOS Safari
-        if (timeLeft === parseInt(document.getElementById('holdTime').value) && isWorkPhase && currentSet === 1) {
-          speak(`Starting ${exercises[currentExIdx].name}. Hold for two minutes at 7 out of 10 intensity.`);
+        btn.className = "btn btn-pause";
+
+        const ex = activeRoutine[currentStretchIdx];
+        if (timeLeft === holdDuration && isWorkPhase) {
+          const cue = ex.unilateral ? `${ex.name}, ${currentSide} side. Begin hold.` : `${ex.name}. Begin hold.`;
+          speak(cue);
         }
 
         timerInterval = setInterval(() => {
           timeLeft--;
-          
-          if (timeLeft === 10 && isWorkPhase) {
-            speak("10 seconds left");
-          }
+
+          if (timeLeft === 10 && isWorkPhase) speak("10 seconds");
 
           if (timeLeft <= 0) {
             nextPhase();
@@ -285,31 +600,38 @@
 
     function nextPhase() {
       clearInterval(timerInterval);
-      const totalSets = parseInt(document.getElementById('totalSets').value);
+      const ex = activeRoutine[currentStretchIdx];
 
       if (isWorkPhase) {
-        // Switch to Rest Phase
         isWorkPhase = false;
-        timeLeft = parseInt(document.getElementById('restTime').value);
-        speak("Rest. Relax in the dead zone.");
+        timeLeft = restDuration;
+        speak("Rest, relax in the dead zone.");
       } else {
-        // Switch to Work Phase
         isWorkPhase = true;
-        if (currentSet < totalSets) {
-          currentSet++;
-          timeLeft = parseInt(document.getElementById('holdTime').value);
-          speak(`Set ${currentSet}. Begin hold.`);
+        timeLeft = holdDuration;
+
+        if (ex.unilateral && currentSide === 'Right') {
+          currentSide = 'Left';
+          speak("Left side, begin hold.");
         } else {
-          // Move to next Exercise
-          currentSet = 1;
-          if (currentExIdx < exercises.length - 1) {
-            currentExIdx++;
-            timeLeft = parseInt(document.getElementById('holdTime').value);
-            speak(`Next exercise. ${exercises[currentExIdx].name}. Begin hold.`);
+          currentSide = ex.unilateral ? 'Right' : 'Bilateral';
+          if (currentSet < totalSetsConfig) {
+            currentSet++;
+            speak(`Set ${currentSet}, begin hold.`);
           } else {
-            alert("Routine Complete!");
-            resetTimer();
-            return;
+            currentSet = 1;
+            if (currentStretchIdx < activeRoutine.length - 1) {
+              currentStretchIdx++;
+              const nextEx = activeRoutine[currentStretchIdx];
+              currentSide = nextEx.unilateral ? 'Right' : 'Bilateral';
+              speak(`${nextEx.name}, begin hold.`);
+            } else {
+              streakCount++;
+              localStorage.setItem('uhp_streak', streakCount);
+              alert("🎉 Routine Completed! Day streak updated.");
+              resetTimer();
+              return;
+            }
           }
         }
       }
@@ -321,20 +643,183 @@
       }
     }
 
-    function resetTimer() {
+    function prevStep() {
       clearInterval(timerInterval);
       isRunning = false;
+      releaseWakeLock();
       isWorkPhase = true;
-      currentExIdx = 0;
-      currentSet = 1;
-      timeLeft = parseInt(document.getElementById('holdTime').value);
+      timeLeft = holdDuration;
+
+      const ex = activeRoutine[currentStretchIdx];
+      if (ex.unilateral && currentSide === 'Left') {
+        currentSide = 'Right';
+      } else if (currentSet > 1) {
+        currentSet--;
+      } else if (currentStretchIdx > 0) {
+        currentStretchIdx--;
+        currentSet = 1;
+        currentSide = activeRoutine[currentStretchIdx].unilateral ? 'Right' : 'Bilateral';
+      }
+
       document.getElementById('startBtn').innerText = "Start";
-      document.getElementById('startBtn').className = "btn-start";
+      document.getElementById('startBtn').className = "btn btn-start";
       updateDisplay();
     }
 
-    // Initialize
-    updateDisplay();
+    function skipStep() {
+      nextPhase();
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      releaseWakeLock();
+      isWorkPhase = true;
+      currentStretchIdx = 0;
+      currentSet = 1;
+      currentSide = activeRoutine[0].unilateral ? 'Right' : 'Bilateral';
+      timeLeft = holdDuration;
+      document.getElementById('startBtn').innerText = "Start Hold";
+      document.getElementById('startBtn').className = "btn btn-start";
+      updateDisplay();
+    }
+
+    // Tabs Controller
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+
+      if (tabId === 'standards') renderStandardsList();
+      if (tabId === 'settings') {
+        document.getElementById('streakDisplay').innerText = `${streakCount} Days`;
+        document.getElementById('holdTimeInput').value = holdDuration;
+        document.getElementById('restTimeInput').value = restDuration;
+        document.getElementById('setsInput').value = totalSetsConfig;
+      }
+    }
+
+    // Standards Tab Renderer
+    function renderStandardsList() {
+      const container = document.getElementById('stretchList');
+      container.innerHTML = "";
+      let metCount = 0;
+
+      allStretches.forEach(s => {
+        const rating = userRatings[s.id] || 1;
+        if (rating === 5) metCount++;
+
+        const div = document.createElement('div');
+        div.className = "stretch-item";
+        div.innerHTML = `
+          <div class="stretch-item-header">
+            <span style="font-weight:700; font-size:0.9rem;">${s.id}. ${s.name}</span>
+            <span style="font-size:0.75rem; color:${rating === 5 ? 'var(--accent-rest)' : 'var(--accent-blue)'}; font-weight:700;">
+              ${rating === 5 ? 'STANDARD MET' : `Score: ${rating}/5`}
+            </span>
+          </div>
+          <div class="standard-text"><strong>Benchmark:</strong> ${s.standard}</div>
+          <div class="rating-buttons">
+            ${[1, 2, 3, 4, 5].map(lvl => `
+              <button class="rate-btn ${rating === lvl ? (lvl === 5 ? 'standard-reached' : 'active') : ''}" onclick="rateStretch(${s.id}, ${lvl})">
+                ${lvl === 5 ? '5 ★' : lvl}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      document.getElementById('standardsScore').innerText = `${metCount} / 24 Met`;
+      updateGraduationBanner();
+    }
+
+    function rateStretch(id, score) {
+      userRatings[id] = score;
+      localStorage.setItem('uhp_ratings', JSON.stringify(userRatings));
+      renderStandardsList();
+      buildRoutine();
+      resetTimer();
+    }
+
+    function updateGraduationBanner() {
+      const tier = getGraduationTier();
+      const title = document.getElementById('gradBannerTitle');
+      const desc = document.getElementById('gradBannerDesc');
+
+      if (tier === 'core') {
+        title.innerText = "Current Tier: Phase 1 (Core 4 + 2 Foundation)";
+        desc.innerText = "Score all 6 foundation anchors as 5 ★ to graduate to the Adaptive ROM 24 Building Phase.";
+      } else if (tier === 'building') {
+        title.innerText = "Current Tier: Phase 2 (Adaptive ROM 24 Building)";
+        desc.innerText = "Great job! App is generating targeted daily 6–8 circuits targeting your tightest limiting factors.";
+      } else {
+        title.innerText = "Current Tier: Phase 3 (Supreme Maintenance)";
+        desc.innerText = "Elite flexibility reached! Full 24-stretch quick maintenance protocol unlocked.";
+      }
+    }
+
+    function saveSettings() {
+      holdDuration = parseInt(document.getElementById('holdTimeInput').value);
+      restDuration = parseInt(document.getElementById('restTimeInput').value);
+      totalSetsConfig = parseInt(document.getElementById('setsInput').value);
+
+      localStorage.setItem('uhp_hold', holdDuration);
+      localStorage.setItem('uhp_rest', restDuration);
+      localStorage.setItem('uhp_sets', totalSetsConfig);
+      resetTimer();
+    }
+
+    function changeRoutineMode() {
+      routineMode = document.getElementById('routineModeSelect').value;
+      localStorage.setItem('uhp_mode', routineMode);
+      buildRoutine();
+      resetTimer();
+    }
+
+    // 1-Click Backup & Restore
+    function exportData() {
+      const data = {
+        ratings: userRatings,
+        streak: streakCount,
+        hold: holdDuration,
+        rest: restDuration,
+        sets: totalSetsConfig
+      };
+      const code = btoa(JSON.stringify(data));
+      document.getElementById('syncDataBox').value = code;
+      navigator.clipboard.writeText(code);
+      alert("Backup sync code copied to clipboard!");
+    }
+
+    function importData() {
+      try {
+        const code = document.getElementById('syncDataBox').value.trim();
+        const data = JSON.parse(atob(code));
+        if (data.ratings) userRatings = data.ratings;
+        if (data.streak) streakCount = data.streak;
+        if (data.hold) holdDuration = data.hold;
+        if (data.rest) restDuration = data.rest;
+        if (data.sets) totalSetsConfig = data.sets;
+
+        localStorage.setItem('uhp_ratings', JSON.stringify(userRatings));
+        localStorage.setItem('uhp_streak', streakCount);
+        localStorage.setItem('uhp_hold', holdDuration);
+        localStorage.setItem('uhp_rest', restDuration);
+        localStorage.setItem('uhp_sets', totalSetsConfig);
+
+        buildRoutine();
+        resetTimer();
+        alert("Progress & standards successfully restored!");
+      } catch (err) {
+        alert("Invalid backup sync code. Please check and try again.");
+      }
+    }
+
+    // Initial Launch
+    buildRoutine();
+    currentSide = activeRoutine[0].unilateral ? 'Right' : 'Bilateral';
+    resetTimer();
   </script>
 </body>
 </html>
