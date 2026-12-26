@@ -1,0 +1,21 @@
+const vm=require("node:vm"),fs=require("node:fs"),assert=require("node:assert/strict");
+const elements=new Map();const el=id=>{if(!elements.has(id))elements.set(id,{textContent:"",innerHTML:"",value:"",hidden:false,disabled:false,classList:{toggle(){}},style:{setProperty(){}},options:[{},{},{},{}],selectedOptions:[{}],setAttribute(){},select(){}});return elements.get(id)};
+const local=new Map([["uhp_hold","120"],["uhp_rest","60"],["uhp_sets","3"],["uhp_streak","8"]]);
+const ctx=vm.createContext({console,document:{getElementById:el,querySelectorAll:()=>[],addEventListener(){}},window:{matchMedia:()=>({matches:false}),scrollTo(){}},navigator:{},localStorage:{getItem:k=>local.get(k)??null,setItem:(k,v)=>local.set(k,v)},Date,setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},confirm:()=>true,btoa:s=>Buffer.from(s).toString("base64"),atob:s=>Buffer.from(s,"base64").toString()});
+vm.runInContext(fs.readFileSync(require("node:path").join(__dirname,"..","app.js"),"utf8"),ctx);
+const run=s=>vm.runInContext(s,ctx);
+function eq(expr,value){assert.equal(run(expr),value,expr)}
+eq("holds.length",24);eq("holdDuration",120);eq("restDuration",60);eq("totalSetsConfig",3);eq("legacyStreak",8);eq("getGraduationTier()","core");
+eq("holds[0].ex.id",1);eq("holds[1].set",2);run("advancePhase(true)");eq("isWorkPhase",false);assert.match(el("upNextTitle").textContent,/Sit Cross Lean/);assert.match(el("upNextTarget").textContent,/Set 2\/3/);run("advancePhase(true)");eq("currentHold",1);eq("isWorkPhase",true);
+run("currentHold=2;isWorkPhase=true;advancePhase(true)");assert.match(el("upNextTitle").textContent,/Lie Back Quad/);run("advancePhase(true)");eq("holds[currentHold].ex.id",2);
+run("currentHold=9;isWorkPhase=true;advancePhase(true)");assert.match(el("upNextTitle").textContent,/Left/);run("advancePhase(true)");eq("holds[currentHold].side","Left");
+run("advancePhase(true)");assert.match(el("upNextTitle").textContent,/Right/);assert.match(el("upNextTarget").textContent,/Set 2\/3/);
+run("currentHold=holds.length-1;isWorkPhase=true;advancePhase(true)");assert.equal(el("upNextTitle").textContent,"Session complete");
+run("resetTimer();restDuration=0;advancePhase(true)");eq("currentHold",1);eq("isWorkPhase",true);run("restDuration=60");
+run("resetTimer();for(let i=0;i<holds.length;i++){completedHolds.add(i)};finishSession()");eq("history.length",1);run("for(let i=0;i<holds.length;i++){completedHolds.add(i)};finishSession()");eq("history.length",1);eq("streakStats(history).current",1);
+run("for(let i=1;i<=6;i++)userRatings[i]=5;buildRoutine();resetTimer()");eq("getGraduationTier()","building");eq("activeRoutine.length",7);run("for(let i=1;i<=24;i++)userRatings[i]=5;buildRoutine();resetTimer()");eq("getGraduationTier()","maintenance");eq("activeRoutine.length",24);
+eq("new Set(allStretches.map(ex=>poseSVG(ex))).size",24);
+eq("frames.every(f=>f[0].split(' ').length===11&&f[1].split(' ').length===11)",true);
+eq("streakStats([shiftDay(dayKey(),-3),shiftDay(dayKey(),-2),shiftDay(dayKey(),-1)]).current",3);eq("streakStats([shiftDay(dayKey(),-3),shiftDay(dayKey(),-2),dayKey()]).current",1);eq("streakStats([shiftDay(dayKey(),-3),shiftDay(dayKey(),-2),dayKey()]).best",2);
+run("resetTimer();history=[];skipStep();currentHold=holds.length-1;isWorkPhase=false;advancePhase(false)");eq("history.length",0);
+console.log("PASS: timer transitions, preview, side and set order, zero rest, completion, de-duplicated dates, migration, streaks, graduation, and 24 pose variants.");
