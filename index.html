@@ -99,6 +99,44 @@ a{color:var(--mint)}ul{color:var(--muted);font-size:13px;padding-left:18px}li{ma
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:520px){.top{margin-bottom:16px}.section-head{margin-bottom:12px}h1{font-size:29px}.timer-card{padding:15px}.hero-pose{height:146px;margin:11px 0 9px}.exercise-title{font-size:22px}.timer-face{width:132px;height:132px;margin:11px auto 8px}.time-display{font-size:37px}.controls-row{margin-top:12px}.up-next{margin-top:10px;padding:9px}.up-next .mini{height:58px;width:65px}.rest .up-next .mini{height:82px;width:102px}.work-note{margin-top:8px}}
 @media(max-width:360px){body{padding-left:10px;padding-right:10px}.timer-card{padding:14px}.stretch-item-header{grid-template-columns:90px 1fr}.hero-pose{height:150px}.road-step{padding:8px 5px}}
+
+/* Clear, original static exercise art and three-position ROM cards. */
+.pose{background:#eff4f0;border-color:#d2ded8}
+.hero-pose{height:208px;margin-top:13px}
+.hero-pose svg{max-width:100%;height:100%;width:100%}
+.targets{display:block;font-size:12px;font-weight:550;color:#afc1bd;margin-top:7px}
+.up-next .mini{width:86px;height:68px}
+.rest .up-next .mini{width:124px;height:88px}
+.rom-guide{border-radius:14px;background:#1a2e30;border:1px solid #35494a;padding:13px;margin:12px 0}
+.rom-guide h3{font-size:14px;margin-bottom:5px}
+.rom-guide p{font-size:12px;margin:6px 0 0;line-height:1.45}
+.rom-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.rom-card-heading h3{font-size:17px;margin:4px 0}
+.rom-card-heading p{font-size:12px}
+.source-badge{font-size:10px;font-weight:750;border:1px solid #6e6851;border-radius:7px;padding:5px 7px;color:var(--accent);white-space:nowrap}
+.source-badge.verified{border-color:#4d9b7e;background:#234239;color:var(--mint)}
+.rom-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.rom-level{border:1px solid var(--border);background:#101d22;border-radius:12px;padding:5px 5px 8px;text-align:center;min-width:0;display:flex;align-items:center;flex-direction:column;gap:4px;color:var(--muted)}
+.rom-level.selected{border:2px solid var(--accent);padding:4px 4px 7px;background:#24322e;color:var(--accent)}
+.rom-level.achieved{border-color:var(--mint);color:var(--mint);background:#183a30}
+.rom-level:disabled{opacity:1;cursor:default}
+.rom-level-pose{aspect-ratio:1.5;width:100%;border-radius:8px;overflow:hidden;background:#eff4f0}
+.rom-level-pose svg{width:100%;height:100%;display:block}
+.rom-level strong{font-size:11.5px;line-height:1.25;min-height:29px;display:grid;place-items:center;color:var(--text)}
+.rom-level-num{font-size:10px;font-weight:800;letter-spacing:.04em}
+.rom-selected{border-left:3px solid var(--accent);background:#101d22;padding:10px;margin-top:10px;border-radius:8px}
+.rom-selected p{font-size:12.5px;line-height:1.4;color:var(--text)}
+.stretch-item.met .rom-selected{border-left-color:var(--mint)}
+.stretch-item.locked{opacity:1}
+.rom-details{font-size:12px;color:var(--mint);border-top:1px solid var(--border);margin-top:12px;padding-top:10px}
+.rom-details summary{cursor:pointer;padding:4px 0}
+.rom-detail-list{display:grid;gap:9px;margin-top:10px;color:var(--text)}
+.rom-detail-list p{margin-top:3px}
+.rom-detail-level{padding:8px;border:1px solid var(--border);border-radius:12px;background:#122127}
+.rom-full-pose{border-radius:8px;overflow:hidden;aspect-ratio:1.5;margin-bottom:7px;background:#eff4f0}
+.rom-full-pose svg{width:100%;height:100%;display:block}
+.source-note{border-radius:9px;background:#101d22;padding:9px}
+@media(max-width:520px){.hero-pose{height:195px;margin-top:10px}.up-next .mini{width:78px;height:62px}.rest .up-next .mini{width:118px;height:82px}.rom-level strong{font-size:11px}.rom-card-heading{gap:5px}.source-badge{font-size:9px;padding:4px 5px}}
 </style>
 </head>
 <body>
@@ -120,7 +158,7 @@ a{color:var(--mint)}ul{color:var(--muted);font-size:13px;padding-left:18px}li{ma
 <section id="tab-standards" class="tab-content">
  <div class="section-head"><h1>ROM standards</h1><p>Work toward your goals, one position at a time.</p></div>
  <div class="card"><div class="milestone-row"><h2 id="gradBannerTitle"></h2><span id="standardsScore"></span></div><p id="gradBannerDesc" class="helper"></p><div class="progress-track"><div id="unlockProgress"></div></div><div class="roadmap" id="roadmap"></div></div>
- <p class="helper">Self-rated app milestones, not verified official UHP benchmarks. 1 = just starting · 5 = comfortable personal goal met. The drawings illustrate positions, not required maximum depth.</p>
+ <div class="rom-guide"><h3>Choose the closest comfortable position</h3><p>Compare the three pictures, then tap the level you can actually reach. Level 3 earns the milestone. Four target positions are documented in public UHP demonstrations; other landmarks and all intermediate scores are app-defined. Tap a card's source details for context.</p><p>Do not force a pose or stretch through pain to unlock it.</p></div>
  <div class="filters" id="filters"><button class="filter active" onclick="setFilter('all',this)">All 24</button><button class="filter" onclick="setFilter('core',this)">Foundation</button><button class="filter" onclick="setFilter('rom24',this)">Advanced</button><button class="filter" onclick="setFilter('met',this)">Achieved</button></div>
  <div id="stretchList"></div>
 </section>
@@ -135,12 +173,14 @@ a{color:var(--mint)}ul{color:var(--muted);font-size:13px;padding-left:18px}li{ma
  <div class="card"><h2>Routine & timing</h2><div class="field"><label for="routineModeSelect">Active workout mode</label><select id="routineModeSelect" onchange="changeRoutineMode()"><option value="auto">Auto (follow unlocks)</option><option value="core">Foundation 6</option><option value="building">Targeted 7 (app selection)</option><option value="maintenance">Full ROM 24 flow</option></select></div><p id="modeExplanation" class="helper"></p>
  <div class="timing"><div class="field"><label for="holdTimeInput">Hold (sec)</label><input type="number" id="holdTimeInput" min="1" value="120" onchange="saveSettings()"></div><div class="field"><label for="restTimeInput">Rest (sec)</label><input type="number" id="restTimeInput" min="0" value="60" onchange="saveSettings()"></div><div class="field"><label for="setsInput">Sets / reps</label><input type="number" id="setsInput" min="1" max="5" value="3" onchange="saveSettings()"></div></div>
  <p class="helper">These timing settings apply to all routines, including advanced and maintenance.</p></div>
- <div class="card"><h2>Backup & restore</h2><p class="helper">Progress is stored on this device. Copy your backup code before clearing browser data, or paste one to restore.</p><textarea id="syncDataBox" aria-label="Backup code" placeholder="Backup code"></textarea><div class="settings-copy"><button class="btn" onclick="exportData()">Copy backup</button><button class="btn" onclick="importData()">Restore code</button></div></div>
- <div class="card"><h2>About this routine</h2><p class="helper">Independent test app inspired by Ultimate Human Performance. UHP's public handout describes repeated two-minute holds during the building phase, with about a minute or more of recovery; maintenance is a flowing 15–30-minute session with shorter holds (under a minute). The foundation gate and targeted seven are this app's own organization. Exact standards and progressions require UHP's instruction; no verified public split routine was found.</p><p class="helper">Your timer is not automatically changed on unlock. For official details, see <a href="https://www.ultimatehumanperformance.com/joe-hippensteels-paradigms" target="_blank" rel="noopener">UHP's training overview</a>, the <a href="https://s3.amazonaws.com/kajabi-storefronts-production/sites/2147583731/downloads/g2GPGynxQfa2M5NbV46X_UHP_HANDOUT.pdf" target="_blank" rel="noopener">public ROM handout</a>, and <a href="https://www.ultimatehumanperformance.com/uhp-advanced-ranges-of-motion" target="_blank" rel="noopener">advanced ROM instruction</a>.</p><p class="helper">On iPhone, open in Safari, tap Share, then Add to Home Screen. Sessions are intended for a visible, unlocked screen.</p></div>
+ <div class="card"><h2>Exercise illustrations</h2><div class="field"><label for="illustrationModelSelect">Model</label><select id="illustrationModelSelect" onchange="changeModel()"><option value="man">Man</option><option value="woman">Woman</option><option value="mixed">Mixed (alternate by exercise)</option></select></div><p class="helper">The same proportions, poses and viewpoints are used for each level.</p></div><div class="card"><h2>Backup & restore</h2><p class="helper">Progress is stored on this device. Copy your backup code before clearing browser data, or paste one to restore.</p><textarea id="syncDataBox" aria-label="Backup code" placeholder="Backup code"></textarea><div class="settings-copy"><button class="btn" onclick="exportData()">Copy backup</button><button class="btn" onclick="importData()">Restore code</button></div></div>
+ <div class="card"><h2>About this routine</h2><p class="helper">Independent test app inspired by Ultimate Human Performance. UHP's public handout describes repeated two-minute holds during the building phase, with about a minute or more of recovery; maintenance is a flowing 15–30-minute session with shorter holds (under a minute). The foundation gate and targeted seven are this app's own organization. Four public benchmark references are linked from their ROM cards; the remaining endpoints are app-defined. Exact full-program standards and progressions require UHP's instruction; no verified public split routine was found.</p><p class="helper">Your timer is not automatically changed on unlock. For official details, see <a href="https://www.ultimatehumanperformance.com/joe-hippensteels-paradigms" target="_blank" rel="noopener">UHP's training overview</a>, the <a href="https://s3.amazonaws.com/kajabi-storefronts-production/sites/2147583731/downloads/g2GPGynxQfa2M5NbV46X_UHP_HANDOUT.pdf" target="_blank" rel="noopener">public ROM handout</a>, and <a href="https://www.ultimatehumanperformance.com/uhp-advanced-ranges-of-motion" target="_blank" rel="noopener">advanced ROM instruction</a>.</p><p class="helper">On iPhone, open in Safari, tap Share, then Add to Home Screen. Sessions are intended for a visible, unlocked screen.</p></div>
 </section>
 </main>
 <nav><div class="nav-inner"><button class="nav-btn active" data-tab="timer" onclick="switchTab('timer')"><span aria-hidden="true">◷</span>Session</button><button class="nav-btn" data-tab="standards" onclick="switchTab('standards')"><span aria-hidden="true">◇</span>Standards</button><button class="nav-btn" data-tab="progress" onclick="switchTab('progress')"><span aria-hidden="true">▦</span>Progress</button><button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span aria-hidden="true">⚙</span>Settings</button></div></nav>
 <div id="toast" class="toast" role="status" hidden></div>
+<script src="art.js"></script>
+<script src="standards.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

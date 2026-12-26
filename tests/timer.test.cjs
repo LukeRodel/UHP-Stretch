@@ -2,7 +2,7 @@ const vm=require("node:vm"),fs=require("node:fs"),assert=require("node:assert/st
 const elements=new Map();const el=id=>{if(!elements.has(id))elements.set(id,{textContent:"",innerHTML:"",value:"",hidden:false,disabled:false,classList:{toggle(){}},style:{setProperty(){}},options:[{},{},{},{}],selectedOptions:[{}],setAttribute(){},select(){}});return elements.get(id)};
 const local=new Map([["uhp_hold","120"],["uhp_rest","60"],["uhp_sets","3"],["uhp_streak","8"]]);
 const ctx=vm.createContext({console,document:{getElementById:el,querySelectorAll:()=>[],addEventListener(){}},window:{matchMedia:()=>({matches:false}),scrollTo(){}},navigator:{},localStorage:{getItem:k=>local.get(k)??null,setItem:(k,v)=>local.set(k,v)},Date,setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},confirm:()=>true,btoa:s=>Buffer.from(s).toString("base64"),atob:s=>Buffer.from(s,"base64").toString()});
-vm.runInContext(fs.readFileSync(require("node:path").join(__dirname,"..","app.js"),"utf8"),ctx);
+for(const file of ["art.js","standards.js","app.js"])vm.runInContext(fs.readFileSync(require("node:path").join(__dirname,"..",file),"utf8"),ctx);
 const run=s=>vm.runInContext(s,ctx);
 function eq(expr,value){assert.equal(run(expr),value,expr)}
 eq("holds.length",24);eq("holdDuration",120);eq("restDuration",60);eq("totalSetsConfig",3);eq("legacyStreak",8);eq("getGraduationTier()","core");
@@ -15,7 +15,18 @@ run("resetTimer();restDuration=0;advancePhase(true)");eq("currentHold",1);eq("is
 run("resetTimer();for(let i=0;i<holds.length;i++){completedHolds.add(i)};finishSession()");eq("history.length",1);run("for(let i=0;i<holds.length;i++){completedHolds.add(i)};finishSession()");eq("history.length",1);eq("streakStats(history).current",1);
 run("for(let i=1;i<=6;i++)userRatings[i]=5;buildRoutine();resetTimer()");eq("getGraduationTier()","building");eq("activeRoutine.length",7);run("for(let i=1;i<=24;i++)userRatings[i]=5;buildRoutine();resetTimer()");eq("getGraduationTier()","maintenance");eq("activeRoutine.length",24);
 eq("new Set(allStretches.map(ex=>poseSVG(ex))).size",24);
-eq("frames.every(f=>f[0].split(' ').length===11&&f[1].split(' ').length===11)",true);
+eq("romLevels.length",24);
+eq("romLevels.filter(l=>!!l.source).length",4);
+eq("[1,2,3,4,5].map(visualLevel).join(',')","1,1,2,2,3");
+eq("[1,2,3].map(ratingForLevel).join(',')","1,3,5");
+eq("Array.from({length:24},(_,i)=>new Set([1,2,3].map(l=>PoseArt.render(i+1,l,'man'))).size).every(n=>n===3)",true);
+eq("Array.from({length:24},(_,i)=>[1,2,3].every(l=>['man','woman'].every(m=>{const a=PoseArt.render(i+1,l,m);return !/NaN|Infinity|<animate/.test(a)&&a.includes('<svg')}))).every(Boolean)",true);
+eq("Array.from({length:24},(_,i)=>[1,2,3].every(l=>{const b=PoseArt.geometry(i+1,l).b;return [...b.legs,...b.arms].every((v,n)=>Math.abs(Math.hypot(...v.c[1].map((x,k)=>x-v.c[0][k]))-(n<2?42:30))<.001&&Math.abs(Math.hypot(...v.c[2].map((x,k)=>x-v.c[1][k]))-(n<2?42:26))<.001)})).every(Boolean)",true);
+eq("PoseArt.render(1,2,'man')!==PoseArt.render(1,2,'woman')",true);
+eq("PoseArt.render(4,3,'man','Left')!==PoseArt.render(4,3,'man','Right')",true);
+run("renderStandardsList()");assert.match(el("stretchList").innerHTML,/Public UHP target/);assert.match(el("stretchList").innerHTML,/App landmark/);
+run("currentHold=3;timeLeft=47");el("illustrationModelSelect").value="woman";run("changeModel()");eq("currentHold",3);eq("timeLeft",47);eq("illustrationModel","woman");assert.equal(local.get("uhp_model"),"woman");
+
 eq("streakStats([shiftDay(dayKey(),-3),shiftDay(dayKey(),-2),shiftDay(dayKey(),-1)]).current",3);eq("streakStats([shiftDay(dayKey(),-3),shiftDay(dayKey(),-2),dayKey()]).current",1);eq("streakStats([shiftDay(dayKey(),-3),shiftDay(dayKey(),-2),dayKey()]).best",2);
 run("resetTimer();history=[];skipStep();currentHold=holds.length-1;isWorkPhase=false;advancePhase(false)");eq("history.length",0);
-console.log("PASS: timer transitions, preview, side and set order, zero rest, completion, de-duplicated dates, migration, streaks, graduation, and 24 pose variants.");
+console.log("PASS: timer transitions, preview, side and set order, zero rest, completion, de-duplicated dates, migration, streaks, graduation, and 144 static pose variants with consistent bone lengths.");
